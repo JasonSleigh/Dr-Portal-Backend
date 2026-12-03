@@ -1,7 +1,8 @@
 from sqlalchemy.orm import Session
 from fastapi import HTTPException, status
-from backend.src.user.schemas.user_schemas import UserCreate
-from backend.src.user.model.user_model import User, UUID_SQL
+from src.user.schemas.user_schemas import UserCreate
+from uuid import UUID
+from src.user.model.user_model import User
 from datetime import datetime, timezone
 from passlib.context import CryptContext
 
@@ -43,7 +44,7 @@ def create_user(db: Session, user: UserCreate) -> User:
     db.refresh(db_user)
     return db_user
 
-def get_user(db: Session, user_id: UUID_SQL) -> User:
+def get_user(db: Session, user_id: UUID) -> User:
     db_user = db.query(User).filter(User.id == user_id, User.deleted_at.is_(None)).first()
     if db_user is None:
         raise HTTPException(
@@ -52,7 +53,7 @@ def get_user(db: Session, user_id: UUID_SQL) -> User:
         )
     return db_user
 
-def update_user(db: Session, user_id: UUID_SQL, first_name: str | None = None, last_name: str | None = None, phone_number: str | None = None) -> User:
+def update_user(db: Session, user_id: UUID, first_name: str | None = None, last_name: str | None = None, phone_number: str | None = None) -> User:
     db_user = get_user(db, user_id) # Reuses the 404 check
     
     if first_name is not None:
@@ -68,7 +69,7 @@ def update_user(db: Session, user_id: UUID_SQL, first_name: str | None = None, l
     db.refresh(db_user)
     return db_user
 
-def delete_user(db: Session, user_id: UUID_SQL) -> None:
+def delete_user(db: Session, user_id: UUID) -> None:
     db_user = get_user(db, user_id) # Reuses the 404 check
     
     db_user.deleted_at = datetime.now(timezone.utc)

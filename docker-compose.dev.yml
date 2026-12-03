@@ -6,14 +6,14 @@ services:
     env_file:
       - .env
     volumes:
-      - ./postgres_data:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql/data
     ports:
       - "5432:5432"
     networks:
       - db-network
 
   backend:
-    build: ./backend/src
+    image: drportal_backend_dev:beta
     container_name: drportal_backend
     restart: unless-stopped
     command: uvicorn src.main:app --host 0.0.0.0 --port 8000 --reload

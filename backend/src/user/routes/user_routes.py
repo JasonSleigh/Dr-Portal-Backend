@@ -1,8 +1,8 @@
 from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
-from backend.src.user.services.user_service import create_user, get_user, update_user, delete_user
-from backend.src.user.schemas.user_schemas import UserCreate, UserResponse
-from backend.src.database import get_db
+from src.user.services.user_service import create_user, get_user, update_user, delete_user
+from src.user.schemas.user_schemas import UserCreate, UserResponse
+from src.core.database import get_db
 from uuid import UUID
 
 router = APIRouter(prefix="/users", tags=["Users"])

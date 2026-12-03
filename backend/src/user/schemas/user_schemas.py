@@ -6,7 +6,12 @@ class UserCreate(BaseModel):
     email: EmailStr
     # Accept plaintext password from client, NOT password_hash!
     password: str = Field(min_length=8, description="Plaintext password to be hashed on the backend")
-    role: str = Field(..., description="e.g., 'doctor', 'specialist', 'practice_admin'")
+    role: int = Field(
+        default=1, 
+        ge=0, 
+        le=2, 
+        description="0 = admin, 1 = doctor, 2 = secretary",
+    )
     first_name: str
     last_name: str
     phone_number: str | None = None

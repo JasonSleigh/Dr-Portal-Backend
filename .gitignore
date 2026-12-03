@@ -1,0 +1,16 @@
+# Environment secrets
+/.env
+.env.*
+!.env.example
+!*.example
+
+# Python & local dev artifacts
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Local database & build archives (if not meant to be committed)
+postgres_data/
+*.tar.gz
