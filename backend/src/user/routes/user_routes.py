@@ -30,3 +30,6 @@ def update_existing_user(
 def delete_user_by_id(user_id: UUID, db: Session = Depends(get_db)):
     delete_user(db, user_id)
     return None
+
+@router .get("/all_users", response_model=UserResponse, status_code=status.200_OK)
+def get_all_users()

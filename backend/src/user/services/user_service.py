@@ -75,3 +75,9 @@ def delete_user(db: Session, user_id: UUID) -> None:
     db_user.deleted_at = datetime.now(timezone.utc)
     db_user.is_active = False
     db.commit()
+
+# Get all users 
+#TODO: This will need to be set to the admin only later
+
+def get_all_users(db: Session) -> list[User]:
+    return db.query(User).filter(User.deleted_at.is_(None)).all()
