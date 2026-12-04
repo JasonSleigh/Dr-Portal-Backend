@@ -1,6 +1,6 @@
 from uuid import UUID
 from datetime import datetime
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, ConfigDict
 
 class UserCreate(BaseModel):
     email: EmailStr
@@ -18,19 +18,24 @@ class UserCreate(BaseModel):
     public_key_pem: str | None = None
 
 class UserResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: UUID
     email: EmailStr
     role: str
     first_name: str
     last_name: str
     phone_number: str | None = None
-    public_key_pem: str | None = None
     is_active: bool
     is_verified: bool
     created_at: datetime
     updated_at: datetime
-    deleted_at: datetime | None = None
 
-    class Config:
-        # Updated for Pydantic v2 (allows reading data directly from SQLAlchemy models)
-        from_attributes = True
+class TokenResponse(BaseModel):
+    access_token: str
+    refresh_token: str
+    token_type: str = "bearer"
+
+class UserAuthResponse(BaseModel):
+    user: UserResponse
+    tokens: TokenResponse
