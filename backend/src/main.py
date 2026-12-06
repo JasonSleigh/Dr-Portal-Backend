@@ -13,9 +13,8 @@ app = FastAPI(
 
 @app.get("/api/", include_in_schema=False)
 def root():
-	return {"Message": "Hello World"}
+	return {"Message": "Status fine and up"}
 
-app.include_router(user_router, prefix="/api/v1")
-
-# MARK: Auth routes
-app.include_router(auth_router, prefix="/api/v1")
+# MARK: Routes
+app.include_router(user_router, prefix="/api/v1") # User
+app.include_router(auth_router, prefix="/api/v1") # Auth
