@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 from src.user.routes.user_routes import router as user_router
+from src.auth.routes.auth_routes import router as auth_router
 
 app = FastAPI(
 	title="DRPortal Backend API", 
@@ -15,3 +16,6 @@ def root():
 	return {"Message": "Hello World"}
 
 app.include_router(user_router, prefix="/api/v1")
+
+# MARK: Auth routes
+app.include_router(auth_router, prefix="/api/v1")
