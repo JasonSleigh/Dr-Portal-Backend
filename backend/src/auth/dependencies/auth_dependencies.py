@@ -49,6 +49,19 @@ def get_current_user(
     return user
 
 
+# MARK: Security check for admin or self
+def require_self_or_admin(
+        user_id: UUID, 
+        current_user: User = Depends(get_current_user),                  
+    ) -> User:
+        if current_user.role != 0 and current_user.id != user_id:
+            raise HTTPException(
+                status_code = status.HTTP_403_FORBIDDEN, 
+                detail = "Not authorized to access or modify this resource"
+            )
+        return current_user
+
+
 # MARK: Require verified user
 def get_current_verified_user(
     current_user: User = Depends(get_current_user),

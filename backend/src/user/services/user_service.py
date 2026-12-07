@@ -6,7 +6,7 @@ from passlib.context import CryptContext
 from typing import Any
 
 from src.user.model.user_model import User
-from src.user.schemas.user_schemas import UserCreate
+from src.user.schemas.user_schemas import UserCreate, UserUpdate
 from src.core.security import TokenError, create_access_token, create_refresh_token, decode_token, verify_password_timing_safe
 
 # Set up Argon2 password context
@@ -18,8 +18,9 @@ def hash_password(password: str) -> str:
 
 # MARK: Create user
 def create_user(db: Session, user: UserCreate) -> User:
+    normalized_email = user.email.strip().lower()
     # 1. Check if email already exists
-    existing_user = db.query(User).filter(User.email == user.email).first()
+    existing_user = db.query(User).filter(User.email == normalized_email).first()
     if existing_user:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -31,7 +32,7 @@ def create_user(db: Session, user: UserCreate) -> User:
 
     # 3. Create user record
     db_user = User(
-        email=user.email,
+        email=normalized_email,
         password_hash=secure_password_hash,
         role=user.role,
         first_name=user.first_name,
@@ -60,15 +61,32 @@ def get_user(db: Session, user_id: UUID) -> User:
     return db_user
 
 # MARK: Update user
-def update_user(db: Session, user_id: UUID, first_name: str | None = None, last_name: str | None = None, phone_number: str | None = None) -> User:
+def update_user(db: Session, user_id: UUID, payload: UserUpdate) -> User:
     db_user = get_user(db, user_id) # Reuses the 404 check
-    
-    if first_name is not None:
-        db_user.first_name = first_name
-    if last_name is not None:
-        db_user.last_name = last_name
-    if phone_number is not None:
-        db_user.phone_number = phone_number
+
+    # make sure email is normalized
+    if payload.email is not None:
+        normalized_email = payload.email.strip().lower()
+        email_owner = (
+            db.query(User)
+            .filter(User.email == normalized_email, User.id != user_id)
+            .first()
+        )
+        if email_owner is not None:
+            raise HTTPException(
+                status_code = status.HTTP_400_BAD_REQUEST,
+                detail = "Email already in use"
+            )
+        db_user.email = normalized_email
+    if payload.password is not None:
+        db_user.password_hash = hash_password(payload.password)
+    if payload.first_name is not None:
+        db_user.first_name = payload.first_name
+    if payload.last_name is not None:
+        db_user.last_name = payload.last_name
+    if payload.phone_number is not None:
+        db_user.phone_number = payload.phone_number
+
         
     db_user.updated_at = datetime.now(timezone.utc)
     
@@ -83,11 +101,6 @@ def delete_user(db: Session, user_id: UUID) -> None:
     db_user.deleted_at = datetime.now(timezone.utc)
     db_user.is_active = False
     db.commit()
-
-# MARK: Get all users 
-#TODO: This will need to be set to the admin only later
-def get_all_users(db: Session) -> list[User]:
-    return db.query(User).all()
 
 # MARK: Build token bundle
 def _build_token_bundle(user: User) -> dict[str, Any]:
@@ -160,3 +173,27 @@ def update_token(db:Session, refresh_token: str) -> dict[str, Any]:
         raise TokenError("User no longer exists or is inactive")
 
     return _build_token_bundle(user)
+
+#* Admin only
+
+# MARK: Get all users 
+def get_all_users(db: Session) -> list[User]:
+    return db.query(User).filter(User.deleted_at.is_(None)).all()
+
+# MARK: Get user by email
+def get_user_by_email(
+        db: Session,
+        email: str,
+) -> User:
+    normalized_email = email.strip().lower()
+    db_user = (
+        db.query(User)
+        .filter(User.email == normalized_email, User.deleted_at.is_(None))
+        .first()
+    )
+    if db_user is None:
+        raise HTTPException(
+            status_code = status.HTTP_404_NOT_FOUND,
+            detail = "User not found"
+        )
+    return db_user

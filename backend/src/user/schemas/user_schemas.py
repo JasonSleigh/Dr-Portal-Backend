@@ -5,7 +5,10 @@ from pydantic import BaseModel, EmailStr, Field, ConfigDict
 class UserCreate(BaseModel):
     email: EmailStr
     # Accept plaintext password from client, NOT password_hash!
-    password: str = Field(min_length=8, description="Plaintext password to be hashed on the backend")
+    password: str = Field(
+        min_length=8, 
+        description="Plaintext password to be hashed on the backend", 
+        )
     role: int = Field(
         default=1, 
         ge=0, 
@@ -16,6 +19,18 @@ class UserCreate(BaseModel):
     last_name: str
     phone_number: str | None = None
     public_key_pem: str | None = None
+
+class UserUpdate(BaseModel):
+    email: EmailStr | None = None
+    password: str | None = Field(
+        min_length=8, 
+        description="Plaintext password to be hashed on the backend",
+        )
+    first_name: str | None = None
+    last_name: str | None = None
+    phone_number: str | None = None
+
+    model_config = ConfigDict(extra="forbid")
 
 class UserResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -39,3 +54,22 @@ class TokenResponse(BaseModel):
 class UserAuthResponse(BaseModel):
     user: UserResponse
     tokens: TokenResponse
+
+#* Admin classes
+class UserEmailRequest(BaseModel):
+    email: EmailStr
+    model_config = ConfigDict(extra="forbid")
+
+class UserIdRequest(BaseModel):
+    user_id: UUID
+    model_config = ConfigDict(extra="forbid")
+
+class AdminUserUpdateRequest(BaseModel):
+    user_id: UUID
+    email: EmailStr | None = None
+    first_name: str | None = None
+    last_name: str | None = None
+    phone_number: str | None = None
+    is_active: bool | None = None
+    is_verified: bool | None = None
+    model_config = ConfigDict(extra="forbid")
